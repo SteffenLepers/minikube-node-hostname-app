@@ -1,0 +1,53 @@
+# Namespace where resources will be deployed
+namespace: node-helm
+
+# Number of replicas for the Deployment
+replicaCount: 2
+
+# Docker image configuration
+image:
+  repository: stefflep/node-hostname
+  tag: "1.0.1"
+  pullPolicy: IfNotPresent
+
+# Service configuration
+service:
+  type: LoadBalancer
+  port: 80
+  targetPort: 3000
+
+# Readiness probe configuration
+readinessProbe:
+  path: /users
+  initialDelaySeconds: 5
+  periodSeconds: 10
+
+# Liveness probe configuration
+livenessProbe:
+  path: /users
+  initialDelaySeconds: 15
+  periodSeconds: 20
+
+# Ingress configuration
+ingress:
+  host: node-hostname.transnetbwv2
+  annotations:
+    nginx.ingress.kubernetes.io/rewrite-target: /
+  tlsSecret: node-hostname-tls
+
+# Horizontal Pod Autoscaler configuration
+autoscaling:
+  minReplicas: 2
+  maxReplicas: 5
+  targetCPUUtilizationPercentage: 70
+
+# Resource requests and limits
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 256Mi
+
+
